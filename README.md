@@ -1,5 +1,7 @@
 Sales Intelligence AI
 
+An AI-assisted sales analytics platform that combines an interactive dashboard, a backend API, n8n workflow automation, and local LLM integration to support data-driven business decisions.
+
 ## Dashboard Preview
 
 ### Dashboard Overview
@@ -10,168 +12,98 @@ Sales Intelligence AI
 
 ![Dashboard Deatils](./dashbord-details.png.png)
 An interactive sales analytics dashboard with an AI-assisted conversational interface.
+Project Overview
 
-Overview
+Sales Intelligence AI is designed to help users explore sales performance, visualize business metrics, and interact with sales information through an AI-assisted interface.
 
-Sales Intelligence AI is a full-stack application designed to help users explore sales data, monitor business performance, and understand key sales metrics through an interactive dashboard.
+The project combines a web-based dashboard with backend services and workflow automation. Its architecture is intended to support future extensions such as automated reporting, sales question answering, and AI-powered business insights.
 
-The application combines a React-based frontend, a Node.js backend API, interactive data visualizations, and an AI-assisted chat interface. It is designed to make sales information easier to understand without requiring users to manually inspect every row of a dataset.
+Key Features
 
-Dashboard Preview
-
-Features
-
-1. Sales Analytics Dashboard
-
-The dashboard presents sales information in a visual and accessible format. It helps users review business performance and identify patterns in their sales data.
-
-Depending on the available dataset and the calculations performed by the application, the dashboard can present information such as:
-
-Total revenue
-Total costs
-Total profit
-Sales performance across products and regions
-Sales trends over time
-Comparisons between different products or regions
-2. Sales Data
-
-The project uses sales data with fields such as:
-
-Date
-Region
-Product
-Units sold
-Unit price
-Unit cost
-These fields provide the basis for calculating business metrics and visualizing sales performance.
-
-3. Interactive Data Visualization
-
-The frontend uses Recharts to display sales information through interactive charts. Visualizations help users understand differences between products, regions, and time periods more easily than by reading raw data alone.
-
-4. AI-Assisted Chat Interface
-
-The application includes a conversational interface where users can enter business-related questions.
-
-The AI integration uses a local language model workflow with Ollama. The interface and integration provide a foundation for asking questions about sales performance in natural language.
-
-Note: AI-generated answers should not be assumed to be fully grounded in the uploaded dataset for every question. The data-grounding and answer reliability are still being verified.
+Interactive sales analytics dashboard
+Revenue, cost, and profit visualization
+Product and regional sales analysis
+CSV-based sales data analysis
+Backend API built with Node.js and Express
+AI-assisted business question interface
+Local LLM integration using Ollama
+n8n workflow exports for automation and extensibility
+Feature availability depends on the current implementation and configuration of each component.
 
 Technology Stack
 
-React — Builds the interactive user interface.
-TypeScript — Adds static typing to frontend and backend code.
-Vite — Runs the frontend development server and builds the frontend application.
-Recharts — Creates interactive sales charts and visualizations.
-Node.js — Runs the backend application.
-Express — Provides the backend API.
-Ollama — Supports local language model integration.
-Git and GitHub — Track code changes and host the project repository.
-How It Works
+Frontend
 
-The user opens the sales dashboard in a web browser.
-The React frontend displays the dashboard interface, metrics, charts, and available interactions.
-The frontend communicates with the Node.js and Express backend through HTTP requests.
-The backend handles the API operations implemented in the application.
-The AI-assisted interface provides a way to enter business questions and interact with the configured AI workflow.
-The application displays the resulting information and visualizations in the dashboard.
-Getting Started
+React
+TypeScript
+Vite
+Recharts
+CSS
+Backend
 
-Prerequisites
+Node.js
+Express
+TypeScript
+REST API
+AI and Automation
 
-Install the following tools before running the application:
+n8n for workflow automation
+Ollama for local language model integration
+JSON for workflow export and portability
+Development Tools
 
-Node.js and npm
-Git
-Ollama and a compatible local model are also needed for AI features that depend on the local model.
+Git and GitHub
+npm
+Docker (for containerization as the deployment setup is developed)
+System Architecture
 
-Step 1: Clone the Repository
+The project is organized into four main layers.
 
-Open a terminal and run:
+1. Frontend — User Interface
 
-git clone https://github.com/mehdizadehzahra2021/Sales-Intelligence-AI.git
+The frontend provides the dashboard, interactive charts, sales metrics, and the interface for asking business questions.
 
-cd Sales-Intelligence-AI
+It is built with React and TypeScript and uses Recharts to visualize sales data.
 
-Step 2: Install Frontend Dependencies
+2. Backend — API Layer
 
-From the project root, run:
+The backend is built with Node.js and Express. It provides API endpoints for communication with the frontend and handles server-side processing.
 
-cd frontend
+The backend acts as the integration layer between the user interface and the relevant data-processing or AI services.
 
-npm install
+3. n8n — Workflow Automation
 
-Step 3: Start the Frontend
+n8n provides a visual workflow automation environment for connecting data processing, business logic, and AI services.
 
-Run:
+The exported workflow JSON files are stored in the workflows/ directory.
 
-npm run dev
+These workflows can be imported into an n8n instance, reviewed, configured, and executed. Depending on the workflow, additional credentials, environment variables, or service connections may be required.
 
-Vite will display a local URL in the terminal. The default development URL is usually:
+4. AI Layer — Language Model Integration
 
-http://localhost:5173
+The project explores local LLM integration through Ollama to support AI-assisted business interactions.
 
-Open that URL in your browser to access the dashboard.
-
-Step 4: Install Backend Dependencies
-
-Open a second terminal and navigate to the project root. Then run:
-
-cd backend
-
-npm install
-
-Step 5: Start the Backend
-
-In the same backend terminal, run:
-
-npx tsx src/server.ts
-
-The backend is configured to listen at:
-
-http://localhost:3001
-
-Keep both the frontend and backend terminals running while using the application.
-
-Step 6: Configure Local AI, If Required
-
-For AI functionality that depends on Ollama, install Ollama, start its local service, and ensure the required model and backend configuration are available.
-
-Any environment variables or AI workflow endpoints required by the implementation must be configured before using the dependent features.
+A language model can interpret questions and generate natural-language responses. Reliable numerical analysis, however, requires the application to provide the model with the relevant sales data and validated calculations.
 
 Repository Structure
 
 Sales-Intelligence-AI/
 
-├── backend/
-
-│   ├── src/
-
-│   │   └── server.ts
-
-│   ├── package.json
-
-│   ├── package-lock.json
-
-│   └── tsconfig.json
-
 ├── frontend/
 
-│   ├── public/
+│   └── React dashboard application
 
-│   ├── src/
+├── backend/
 
-│   │   ├── App.tsx
+│   └── Express API
 
-│   │   ├── App.css
+├── workflows/
 
-│   │   ├── index.css
+│   ├── sales-csv-analysis.json
 
-│   │   └── main.tsx
+│   ├── business-advisor.json
 
-│   ├── package.json
-
-│   └── vite.config.ts
+│   └── README.md
 
 ├── .gitignore
 
@@ -179,12 +111,64 @@ Sales-Intelligence-AI/
 
 └── README.md
 
-Author
+The workflow filenames shown above are examples. Update them if your actual filenames are different.
 
-Zahra Mehdizadeh
+Getting Started
 
-GitHub: https://github.com/mehdizadehzahra2021
+Prerequisites
 
-Project Repository
+Install the following tools before running the project:
 
-https://github.com/mehdizadehzahra2021/Sales-Intelligence-AI
+Node.js and npm
+Git
+n8n, if you want to run the automation workflows
+Ollama and a compatible local model, if you want to use local LLM functionality
+1. Clone the Repository
+
+git clone https://github.com/mehdizadehzahra2021/Sales-Intelligence-AI.git
+
+cd Sales-Intelligence-AI
+
+2. Start the Backend
+
+Open a terminal:
+
+cd backend
+
+npm install
+
+npx tsx src/server.ts
+
+The backend is expected to run on port 3001 according to the current development setup.
+
+3. Start the Frontend
+
+Open a second terminal from the project root:
+
+cd frontend
+
+npm install
+
+npm run dev
+
+Open the local URL displayed by Vite, typically:
+
+http://localhost:5173
+
+4. Import n8n Workflows
+
+Open your n8n instance.
+Create or open a workflow.
+Use the workflow import option to import a JSON file from the workflows/ directory.
+Review the imported nodes and connections.
+Configure any required credentials, environment variables, and service URLs.
+Test the workflow before using it with the dashboard.
+5. Configure Ollama
+
+If the AI features use a local Ollama instance:
+
+Install and start Ollama.
+Download a compatible model.
+Verify that the model is available locally.
+Configure the relevant backend or n8n node to connect to the Ollama service.
+The exact model name and connection settings depend on your local configuration.
