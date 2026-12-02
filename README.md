@@ -4,11 +4,11 @@ Sales Intelligence AI
 
 ### Dashboard Overview
 
-![Sales Intelligence AI Dashboard Overview](docs/dashboard-overview.png)
+![Dashboard Overview](./dashboard-overview.png.png)
 
 ### Dashboard Details
 
-![Sales Intelligence AI Dashboard Details](docs/dashboard-details.png)
+![Dashboard Overview](./dashboard-details.png.png)
 An interactive sales analytics dashboard with an AI-assisted conversational interface.
 
 Overview
