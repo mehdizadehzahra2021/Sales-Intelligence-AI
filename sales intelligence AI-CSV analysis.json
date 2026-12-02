@@ -1,0 +1,111 @@
+{
+  "name": "sales intelligence AI-CSV analysis",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "sales-csv-analysis",
+        "responseMode": "responseNode",
+        "options": {
+          "rawBody": false
+        }
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        0
+      ],
+      "id": "c5cfa1c9-8793-4f8d-b36e-432346236eed",
+      "name": "Webhook",
+      "webhookId": "d821a7d7-9cca-42b1-8e06-a7862cd26056"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.1,
+      "position": [
+        224,
+        0
+      ],
+      "id": "26d79dde-3a89-4c9f-b3e1-c0a171c05dbb",
+      "name": "Extract from File"
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\n\nif (items.length === 0) {\n  throw new Error(\"No sales rows were received from the CSV file.\");\n}\n\nfunction keyName(value) {\n  return String(value).trim().toLowerCase().replace(/[\\s-]+/g, \"_\");\n}\n\nfunction getValue(row, aliases) {\n  const normalized = {};\n\n  for (const [key, value] of Object.entries(row)) {\n    normalized[keyName(key)] = value;\n  }\n\n  for (const alias of aliases) {\n    const value = normalized[keyName(alias)];\n\n    if (value !== undefined && value !== null && String(value).trim() !== \"\") {\n      return value;\n    }\n  }\n\n  return undefined;\n}\n\nfunction numberValue(value, field, rowNumber) {\n  if (value === undefined || value === null || String(value).trim() === \"\") {\n    throw new Error(`Missing ${field} in CSV data row ${rowNumber}`);\n  }\n\n  const result = Number(String(value).trim().replace(/,/g, \"\").replace(/[$€£]/g, \"\"));\n\n  if (!Number.isFinite(result) || result < 0) {\n    throw new Error(`Invalid ${field} in CSV data row ${rowNumber}`);\n  }\n\n  return result;\n}\n\nconst sales = items.map((item, index) => {\n  const row = item.json;\n\n  return {\n    date: String(getValue(row, [\"date\", \"sale_date\", \"sale date\"]) ?? \"\").trim(),\n    region: String(getValue(row, [\"region\", \"area\", \"territory\"]) ?? \"Unknown\").trim() || \"Unknown\",\n    product: String(getValue(row, [\"product\", \"product_name\", \"product name\"]) ?? \"Unknown\").trim() || \"Unknown\",\n    units_sold: numberValue(getValue(row, [\"units_sold\", \"units sold\", \"units\", \"quantity\"]), \"units_sold\", index + 1),\n    unit_price: numberValue(getValue(row, [\"unit_price\", \"unit price\", \"price\"]), \"unit_price\", index + 1),\n    unit_cost: numberValue(getValue(row, [\"unit_cost\", \"unit cost\", \"cost\"]), \"unit_cost\", index + 1)\n  };\n});\n\nconst totalRecords = sales.length;\n\nconst revenue = sales.reduce((sum, s) => sum + s.units_sold * s.unit_price, 0);\nconst cost = sales.reduce((sum, s) => sum + s.units_sold * s.unit_cost, 0);\nconst profit = revenue - cost;\nconst profitMargin = revenue > 0 ? (profit / revenue) * 100 : 0;\n\nfunction groupSales(keyFn, labelKey) {\n  const groups = new Map();\n\n  for (const sale of sales) {\n    const name = keyFn(sale);\n    if (!name) continue;\n\n    if (!groups.has(name)) {\n      groups.set(name, {\n        name,\n        [labelKey]: name,\n        revenue: 0,\n        cost: 0,\n        profit: 0,\n        unitsSold: 0,\n        records: 0\n      });\n    }\n\n    const group = groups.get(name);\n    const rowRevenue = sale.units_sold * sale.unit_price;\n    const rowCost = sale.units_sold * sale.unit_cost;\n\n    group.revenue += rowRevenue;\n    group.cost += rowCost;\n    group.profit += rowRevenue - rowCost;\n    group.unitsSold += sale.units_sold;\n    group.records += 1;\n  }\n\n  return Array.from(groups.values()).sort((a, b) => b.revenue - a.revenue);\n}\n\nconst byProduct = groupSales(s => s.product, \"product\");\nconst byRegion = groupSales(s => s.region, \"region\");\n\nconst monthly = groupSales(s => {\n  const match = s.date.match(/^(\\d{4})-(\\d{2})/);\n  return match ? `${match[1]}-${match[2]}` : null;\n}, \"month\").sort((a, b) => a.month.localeCompare(b.month));\n\nreturn [{\n  json: {\n    success: true,\n    totalRecords,\n    revenue,\n    cost,\n    profit,\n    profitMargin,\n    byProduct,\n    byRegion,\n    monthly,\n    // Compatibility aliases for older frontend versions\n    revenueByProduct: byProduct,\n    revenueByRegion: byRegion,\n    monthlyPerformance: monthly,\n    sales\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        448,
+        0
+      ],
+      "id": "f18248d9-b8da-44b2-a87e-273980563865",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        704,
+        0
+      ],
+      "id": "0666ffaf-ea68-4d70-a110-0a0190c0e450",
+      "name": "Respond to Webhook"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Extract from File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract from File": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "8af65ea7-75d4-4aa9-95c1-c479c620e124",
+  "meta": {
+    "instanceId": "11a47f266ce05ca9dc369a394f0e3717973ebab4860f6b7e317f34b851a65779"
+  },
+  "nodeGroups": [],
+  "id": "zaUKYNAbzPQWfRld",
+  "tags": []
+}

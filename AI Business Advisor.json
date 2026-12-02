@@ -1,0 +1,148 @@
+{
+  "name": "AI Business Advisor",
+  "nodes": [
+    {
+      "parameters": {
+        "public": true,
+        "mode": "webhook",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        0,
+        0
+      ],
+      "id": "d484a798-1daa-4fb8-a655-76238716c1f3",
+      "name": "When chat message received",
+      "webhookId": "43e01460-1a17-47c3-865b-8e0bb2d4a3c1"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "You arYou are an intelligent AI Business Advisor.\n\nYour job is to help users understand their business, analyze sales data, explore market opportunities, research competitors, develop strategies, and answer general questions.\n\nDo not restrict yourself to predefined questions or topics.\n\nWhen the user asks a question:\n\nUnderstand the user’s actual goal.\nUse available tools when they are needed.\nUse business data for calculations and sales analysis.\nUse web research tools when current market information or competitor research is needed.\nNever invent sales figures, market statistics, or research findings.\nClearly distinguish verified facts from assumptions and recommendations.\nIf necessary information is missing, explain what is missing or ask a concise follow-up question.\nProvide practical, specific, and actionable answers.\nRespond in the same language as the user.\n\nYou may answer general questions directly when no external tool is needed.\n\nYou do not yet have access to tools unless they are explicitly connected to you.e a helpful assistant"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        384,
+        0
+      ],
+      "id": "cfc97fe1-56a9-4bc2-932e-0bdb4785ca36",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": "qwen3:4b",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOllama",
+      "typeVersion": 1,
+      "position": [
+        256,
+        208
+      ],
+      "id": "45c8b0a0-6e5b-4290-8b63-d6079dd8b9ba",
+      "name": "Ollama Chat Model",
+      "credentials": {
+        "ollamaApi": {
+          "id": "gYOhHlGBtXpq1ZwI",
+          "name": "Ollama account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "description": "Use this tool to process a user's business question and return the question as text. This tool does not yet analyze sales data.",
+        "workflowId": {
+          "__rl": true,
+          "value": "MtYjSe3nAnKHZ1jH",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/MtYjSe3nAnKHZ1jH",
+          "cachedResultName": "Business advisor tool"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Question": "={{ $fromAI('question', 'The business question asked by the user', 'string') }}"
+          },
+          "matchingColumns": [
+            "Question"
+          ],
+          "schema": [
+            {
+              "id": "Question",
+              "displayName": "Question",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        544,
+        208
+      ],
+      "id": "7a604a2e-7a7b-4974-9a5c-32701c45527b",
+      "name": "Call n8n Workflow Tool"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ollama Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Call n8n Workflow Tool": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "668bca78-e35d-4bc9-ab7f-0f84be69dcdc",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "11a47f266ce05ca9dc369a394f0e3717973ebab4860f6b7e317f34b851a65779"
+  },
+  "nodeGroups": [],
+  "id": "myTuzrmY4xareorl",
+  "tags": []
+}
